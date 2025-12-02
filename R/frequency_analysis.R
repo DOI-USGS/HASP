@@ -62,7 +62,45 @@ monthly_frequency_table <- function(gw_level_dv,
 
 }
 
-
+#' Create a frequency analysis based on custom interval
+#'
+#' The table will accept daily, discrete, or a both types of data. The median of each
+#' year/month is calculated. Then using that median, monthly stats are calculated.
+#' Percentiles are calculated using the \code{quantile} function with "type=6".
+#'
+#' @inheritParams monthly_frequency_table
+#' @export
+#'
+#' @examples
+#'
+#' site <- "USGS-263819081585801"
+#' p_code_dv <- "62610"
+#' statCd <- "00001"
+#' # gw_level_dv <- dataRetrieval::read_waterdata_daily(monitoring_location_id = site,
+#' #                                                    parameter_code = p_code_dv,
+#' #                                                    statistic_id = statCd)
+#'                                                     
+#' gw_level_dv <- L2701_example_data$Daily
+#' monthly_frequency <- stats_by_interval("month",
+#'                                        gw_level_dv,
+#'                                        NULL)
+#' head(monthly_frequency)
+#' # gwl_data <- dataRetrieval::read_waterdata_field_measurements(monitoring_location_id = site)
+#' gwl_data <- L2701_example_data$Discrete
+#' gwl_data <- gwl_data[gwl_data$parameter_code == p_code_dv, ]
+#' 
+#' monthly_frequency2 <- stats_by_interval("month",
+#'                                        gw_level_dv,
+#'                                        gwl_data) 
+#' 
+#' annual_frequency2 <- stats_by_interval("year",
+#'                                        gw_level_dv,
+#'                                        gwl_data) 
+#'                                        
+#' week_frequency2 <- stats_by_interval("week",
+#'                                      gw_level_dv,
+#'                                      gwl_data) 
+#' 
 stats_by_interval <- function(interval,
                               gw_level_dv,
                               gwl_data,

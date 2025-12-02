@@ -97,3 +97,4 @@ reference:
       - monthly_mean 
       - get_range
       - HASP-package 
+      - stats_by_interval
