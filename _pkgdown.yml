@@ -13,7 +13,10 @@ template:
     nav-link-color: "white"
     nav-link-hover-color: "#a9a9a9"
     navbar-light-brand-hover-color: "white"
+    navbar-light-brand-color: "white"
     navbar-light-hover-color: "white"
+    nav-text-color: "white"
+    nav-text-light-color: "white"
     text-muted: "white"
     pkgdown-nav-height: 125px
 
@@ -75,6 +78,7 @@ reference:
       - L2701_example_data
       - nat_aqfr_state
       - aquifer_data
+      - create_targets_script
       - get_aquifer_data
       - get_state_data
   - title: Utilities
@@ -91,4 +95,5 @@ reference:
       - water_year
       - filter_sites
       - monthly_mean 
+      - get_range
       - HASP-package 

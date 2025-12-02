@@ -13,12 +13,12 @@
 #' 
 #' 
 #' \dontrun{
-#' create_groundwater_report("424520070562401",
+#' create_groundwater_report("USGS-253029080295601",
 #'                           report_name = "example_report",
 #'                           report_folder = "reports",
 #'                           output_type = "word")
 #'                           
-#' create_groundwater_report("424520070562401",
+#' create_groundwater_report("USGS-253029080295601",
 #'                           report_name = "example_report",
 #'                           report_folder = "reports",
 #'                           output_type = "html")
@@ -49,8 +49,9 @@ create_groundwater_report <- function(siteID,
   save_as <- file.path(report_path, paste0(report_name, ".Rmd"))
   new <- usethis::write_over(save_as, template_contents)
 
-  usethis::edit_file(save_as)
-  
+  if (new) {
+    usethis::edit_file(save_as)
+  }
   
 }
 

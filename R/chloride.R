@@ -2,7 +2,7 @@
 #'
 #' Function creates the cloride over time plot with trends.
 #'
-#' @param qw_data data frame returned from dataRetrieval::readWQPqw,
+#' @param qw_data data frame returned from \code{\link[dataRetrieval]{readWQPqw}} 
 #' must include columns ActivityStartDateTime, CharacteristicName, result_va
 #' @param CharacteristicName character CharacteristicName to plot
 #' @param norm_range a numerical range to potentially group the data. If NA, no grouping is shown.
@@ -173,8 +173,8 @@ create_segs <- function(trend_results,
   }
   POR <- as.character(diff(range(decimalDate(as.Date(x[[date_col]])))))
               
-  df_seg <- trend_results %>%
-    dplyr::rename(years = test) %>%
+  df_seg <- trend_results |>
+    dplyr::rename(years = test) |>
     dplyr::mutate(n_year = as.numeric(dplyr::if_else(grepl("-year trend", years), 
                                           gsub("-year trend", "", years),
                                           POR)),
@@ -183,7 +183,7 @@ create_segs <- function(trend_results,
                                                 units = "days"),
                                origin = "1970-01-01"),
                   y1 = decimalDate(x1) * slope + intercept,
-                  y2 = decimalDate(x2) * slope + intercept) %>%
+                  y2 = decimalDate(x2) * slope + intercept) |>
     dplyr::filter(!is.na(y2),
                   trend != "Not significant")
     # dplyr::mutate(x2 = decimalDate(x2),
