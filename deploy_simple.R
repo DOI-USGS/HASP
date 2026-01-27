@@ -1,4 +1,7 @@
 library(connectapi)
+
+install.packages("HASP", repos = "https://rpkg.chs.usgs.gov/prod-gspm/latest")
+
 client <- connect(server = Sys.getenv("CONNECT_SERVER"),
                   api_key = Sys.getenv("CONNECT_API_KEY"))
 
