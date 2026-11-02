@@ -1,10 +1,14 @@
-#' Title
+#' Check whether an object is of an expected type
 #'
-#' @param x
-#' @param type
+#' @param x Object to check.
+#' @param type Expected type. One of "character", "integer", "numeric",
+#'   "double", "logical", "factor", "Date", "POSIXct", or "difftime".
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 is_expected_type <- function(x, type) {
   type_checkers <- list(
@@ -27,14 +31,19 @@ is_expected_type <- function(x, type) {
   check_type(x)
 }
 
-#' Title
+#' Validate that an object has an expected class
 #'
-#' @param x
-#' @param type
-#' @param x_name
+#' @param x Object to check.
+#' @param type Expected type (see `is_expected_type()`). If `NULL`, no check is
+#'   done.
+#' @param x_name Optional name of `x` to use in error messages. Defaults to
+#'   `"x"`.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 has_expected_class <- function(x, type, x_name = NULL) {
   # Return early if type not specified
@@ -53,14 +62,18 @@ has_expected_class <- function(x, type, x_name = NULL) {
   ))
 }
 
-#' Title
+#' Validate that an object has an expected length
 #'
-#' @param x
-#' @param length
-#' @param x_name
+#' @param x Object to check.
+#' @param length Expected length. If `NULL`, no check is done.
+#' @param x_name Optional name of `x` to use in error messages. Defaults to
+#'   `"x"`.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 has_expected_length <- function(x, length, x_name = NULL) {
   # Return early if length not specified
@@ -82,42 +95,45 @@ has_expected_length <- function(x, length, x_name = NULL) {
   invisible(TRUE)
 }
 
-#' Title
+#' Validate that a vector contains only allowed values
 #'
-#' @param x
-#' @param values
-#' @param x_name
+#' @param x Vector to check.
+#' @param values Vector of allowed values.
+#' @param x_name Optional name of `x` to use in error messages. Defaults to
+#'   `"x"`.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
 #'
+#' @keywords internal
+#' @noRd
+#'
 has_only_expected_values <- function(x, values, x_name = NULL) {
   mismatches <- setdiff(x, values)
+  x_name <- if (is.null(x_name)) "x" else x_name
 
   if (length(mismatches) == 0) {
     return(invisible(TRUE))
   }
 
-  err_msg <- if (is.null(x_name)) {
-    "The vector must contain only the following values:  {.field values}."
-  } else {
-    "{.arg {x_name}} must contain only the following values:  {.field values}."
-  }
-
   cli::cli_abort(c(
-    err_msg,
+    "{.arg {x_name}} must contain only the following values:  {.field values}.",
     "x" = "It contains the following: {.field {mismatches}}."
   ))
 }
 
-#' Title
+#' Validate that a vector contains all required values
 #'
-#' @param x
-#' @param values
-#' @param x_name
+#' @param x Vector to check.
+#' @param values Vector of values that must all be present in `x`.
+#' @param x_name Optional name of `x` to use in error messages. Defaults to
+#'   `"x"`.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 has_all_values <- function(x, values, x_name = NULL) {
   missing_vals <- setdiff(values, x)
@@ -135,14 +151,17 @@ has_all_values <- function(x, values, x_name = NULL) {
   ))
 }
 
-#' Title
+#' Validate that a vector has an expected number of unique values
 #'
-#' @param x
-#' @param n
-#' @param x_name
+#' @param x Vector to check.
+#' @param n Expected number of unique values in `x`.
+#' @param x_name Optional name of `x` to use in error messages. Defaults to `"x"`.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 has_n_unique_values <- function(x, n, x_name = NULL) {
   act_n <- dplyr::n_distinct(x)
@@ -160,15 +179,16 @@ has_n_unique_values <- function(x, n, x_name = NULL) {
 #' Validate that a data frame has expected columns (and optionally types)
 #'
 #' @param data_frame A data frame.
-#' @param col_specs Optional named character vector. Unnamed elements are
-#'   column names to check for existence. Named elements (`col_name =
-#'   "type"`) additionally check the column's type, using the same type
-#'   abbreviations as `readr::cols()` ("c"/"character", "i"/"integer",
-#'   "d"/"double", "n"/"numeric", "l"/"logical", "f"/"factor", "D"/"Date",
-#'   "T"/"POSIXct", "t"/"difftime").
+#' @param col_specs Optional character vector. Unnamed elements are column names
+#'   that must exist. Named elements (`col_name = "type"`) must also have the
+#'   given type (see [is_expected_type()]). If `NULL`, only `data_frame` itself
+#'   is checked.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 has_expected_columns <- function(data_frame, col_specs = NULL) {
   # Ensure data_frame is a data frame
@@ -242,13 +262,17 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
   invisible(TRUE)
 }
 
-#' Title
+#' Check whether a value can be coerced to a date-time
 #'
-#' @param p
-#' @param bounding
+#' @param p Value to check.
+#' @param bounding If `TRUE`, `".."` (an open interval bound) is treated as
+#'   valid.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 is_valid_datetime <- function(p, bounding = FALSE) {
   # Accept half-bounded ".."
@@ -261,13 +285,17 @@ is_valid_datetime <- function(p, bounding = FALSE) {
   !inherits(coerced, "try-error") && length(coerced) == 1 && !is.na(coerced)
 }
 
-#' Title
+#' Validate a single time value, interval, or duration
 #'
-#' @param time
+#' @param time Length-1 date-time object or character string: a date-time, a
+#'   (half-)bounded interval such as "start/end" or "../end", or a duration such
+#'   as "P1M".
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
 #'
+#' @keywords internal
+#' @noRd
 is_valid_single_time <- function(time) {
   # Reusable error text
   error_bullets <- c(
@@ -336,12 +364,16 @@ is_valid_single_time <- function(time) {
   invisible(TRUE)
 }
 
-#' Title
+#' Validate a time value of length one or two
 #'
-#' @param time
+#' @param time Either a single value (see [is_valid_single_time()]) or two
+#'   date-time values.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 is_valid_time <- function(time) {
   if (length(time) == 1) {
@@ -368,13 +400,18 @@ is_valid_time <- function(time) {
 
   invisible(TRUE)
 }
-#' Title
+#' Validate monitoring location IDs
 #'
-#' @param monitoring_location_id
-#' @param length
+#' @param monitoring_location_id Character vector of IDs in the form
+#'   `"AGENCY-NUMBER"` (e.g. `"USGS-02238500"`).
+#' @param length Expected length of `monitoring_location_id`. If `NULL`, length
+#'   is not checked.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 is_valid_monitoring_location_id <- function(
   monitoring_location_id,
@@ -408,16 +445,21 @@ is_valid_monitoring_location_id <- function(
     ))
   }
 
-  return(invisible(TRUE))
+  invisible(TRUE)
 }
 
-#' Title
+#' Validate USGS parameter codes
 #'
-#' @param parameter_code
-#' @param length
+#' @param parameter_code Character vector of 5-character parameter codes found
+#'   in `dataRetrieval::parameterCdFile`.
+#' @param length Expected length of `parameter_code`. If `NULL`, length is not
+#'   checked.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
+#'
+#' @keywords internal
+#' @noRd
 #'
 is_valid_parameter_code <- function(parameter_code, length = NULL) {
   # Ensure character
