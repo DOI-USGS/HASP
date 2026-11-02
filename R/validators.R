@@ -78,6 +78,8 @@ has_expected_length <- function(x, length, x_name = NULL) {
       "x" = "{.arg {x_name}} has a length {act_len}."
     ))
   }
+
+  invisible(TRUE)
 }
 
 #' Title
@@ -203,15 +205,19 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
   # Check column types
   cols_ext_types <- col_specs[has_type]
 
-  wrong_col_type <- mapply(
+  if (length(cols_ext_types) == 0) {
+    return(invisible(TRUE))
+  }
+
+  right_col_type <- mapply(
     is_expected_type,
     x = data_frame[names(cols_ext_types)],
     type = cols_ext_types
   )
 
-  if (any(!wrong_col_type)) {
-    wrong_col <- names(wrong_col_type)
-    exp_class <- unlist(cols_ext_types[wrong_col])
+  if (!all(right_col_type)) {
+    wrong_col <- names(right_col_type)[!right_col_type]
+    exp_class <- unname(cols_ext_types[wrong_col])
     actual_class <- vapply(data_frame[wrong_col], class, character(1))
 
     exp_bullets <- sprintf("• {.field %s} = {.cls %s}", wrong_col, exp_class) |>
@@ -225,7 +231,7 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
       setNames(rep(" ", times = length(wrong_col)))
 
     cli::cli_abort(c(
-      "{.arg data_frame} has {length(mismatches)} column{?s} with incorrect type{?s}.",
+      "{.arg data_frame} has {length(wrong_col)} column{?s} with incorrect type{?s}.",
       "x" = "{.arg data_frame} has the following:",
       exp_bullets,
       "i" = "{.arg data_frame} has the following:",
@@ -246,13 +252,13 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
 #'
 is_valid_datetime <- function(p, bounding = FALSE) {
   # Accept half-bounded ".."
-  if (bounding && p == "..") {
+  if (bounding && is.character(p) && identical(p, "..")) {
     return(TRUE)
   }
 
   # Try coercion; if warning/error, treat as invalid
   coerced <- try(as.POSIXct(p, tz = "UTC"), silent = TRUE)
-  !inherits(coerced, "try-error") && !is.na(coerced)
+  !inherits(coerced, "try-error") && length(coerced) == 1 && !is.na(coerced)
 }
 
 #' Title
@@ -274,53 +280,60 @@ is_valid_single_time <- function(time) {
 
   has_expected_length(time, length = 1, x_name = "time")
 
-  # if (length(time) > 1) {
-  #   cli::cli_abort(c(
-  #     "{.arg time} must not have a length greater than 1.",
-  #     "{.arg time} has a length of {length(time)}."
-  #   ))
-  # }
-
-  if (is.character(time)) {
-    # Can be coerced into duration?
-    if (!is.na(lubridate::as.duration(time))) {
+  if (!is.character(time)) {
+    if (is_valid_datetime(time)) {
       return(invisible(TRUE))
     }
 
-    parts <- strsplit(time, "/", fixed = TRUE)[[1]]
+    cli::cli_abort(c(
+      error_bullets,
+      "x" = "{.arg time} is class {.cls {class(time)}} and not coercible to a date-time object."
+    ))
+  }
 
-    if (length(parts) > 2) {
-      cli::cli_abort(c(
-        chr_error,
-        "x" = "{.arg time} has more than one \"/\", which isn't valid."
-      ))
-    }
-
-    valid_pieces <- vapply(
-      parts,
-      is_valid_datetime,
-      logical(1),
-      bounding = TRUE
-    )
-
-    if (!all(valid_pieces)) {
-      cli::cli_abort(c(
-        chr_error,
-        "x" = "The following piece{?s} of {.arg time} {?is/are} invalid:
-        {.code {parts[!valid_pieces]}}"
-      ))
-    }
-
-    if (length(parts) == 2) {
-      if (!identical(parts, sort(parts))) {
-        cli::cli_abort(c(
-          ""
-        ))
-      }
-    }
-
+  # Can be coerced into duration?
+  is_duration <- !is.na(suppressWarnings(lubridate::as.duration(time)))
+  if (is_duration) {
     return(invisible(TRUE))
   }
+
+  parts <- strsplit(time, "/", fixed = TRUE)[[1]]
+
+  if (length(parts) == 0 || length(parts) > 2) {
+    cli::cli_abort(c(
+      error_bullets,
+      "x" = "{.arg time} must have exactly one or two parts separated by a single \"/\"."
+    ))
+  }
+
+  valid_pieces <- vapply(
+    parts,
+    is_valid_datetime,
+    logical(1),
+    bounding = TRUE
+  )
+
+  if (!all(valid_pieces)) {
+    cli::cli_abort(c(
+      error_bullets,
+      "x" = "The following piece{?s} of {.arg time} {?is/are} invalid:
+        {.code {parts[!valid_pieces]}}"
+    ))
+  }
+
+  # Bounded intervals must be in chronological order
+  if (length(parts) == 2 && !any(parts == "..")) {
+    starts_before_end <- as.POSIXct(parts[1], tz = "UTC") <=
+      as.POSIXct(parts[2], tz = "UTC")
+    if (!starts_before_end) {
+      cli::cli_abort(c(
+        error_bullets,
+        "x" = "The start of the interval in {.arg time} must not be after the end."
+      ))
+    }
+  }
+
+  invisible(TRUE)
 }
 
 #' Title
@@ -335,29 +348,26 @@ is_valid_time <- function(time) {
     return(is_valid_single_time(time))
   }
 
-  if (length(time == 2)) {
-    return(invisible(all(vapply(time, is_valid_datetime, logical(1)))))
-  }
-
   if (length(time) > 2) {
     cli::cli_abort(c(
       "{.arg time} must not have a length greater than 2.",
-      "{.arg time} has a length of {length(time)}."
+      "x" = "{.arg time} has a length of {length(time)}."
     ))
   }
 
-  if (!is.character(time)) {
-    if (is_valid_datetime(time)) {
-      return(invisible(TRUE))
-    }
+  # length 0 or 2
+  has_expected_length(time, length = 2, x_name = "time")
 
+  valid_pieces <- vapply(time, is_valid_datetime, logical(1))
+  if (!all(valid_pieces)) {
     cli::cli_abort(c(
-      error_bullets,
-      "x" = "{.arg time} is class {.cls {class(time)}} and not coercible to a date-time object."
+      "{.arg time} must contain two values coercible to date-times.",
+      "x" = "At least one value of {.arg time} is not a valid date-time."
     ))
   }
-}
 
+  invisible(TRUE)
+}
 #' Title
 #'
 #' @param monitoring_location_id
@@ -446,5 +456,5 @@ is_valid_parameter_code <- function(parameter_code, length = NULL) {
     ))
   }
 
-  return(invisible(TRUE))
+  invisible(TRUE)
 }
