@@ -264,40 +264,104 @@ has_expected_columns <- function(x, col_specs = NULL, x_name = NULL) {
   invisible(TRUE)
 }
 
-#' Check whether a value can be coerced to a date-time
+#' Parse a validated date or RFC 3339 date-time string to POSIXct (UTC)
 #'
-#' @param p Value to check.
-#' @param bounding If `TRUE`, `".."` (an open interval bound) is treated as
-#'   valid.
+#' @param p Character string already confirmed by `is_valid_datetime()`.
 #'
-#' @returns Invisibly `TRUE` if validation passes; otherwise throws a
-#'   descriptive `cli` error.
+#' @returns A `POSIXct` object in UTC.
 #'
 #' @keywords internal
 #' @noRd
 #'
-is_valid_datetime <- function(p, bounding = FALSE) {
-  # Accept half-bounded ".."
-  if (bounding && is.character(p) && identical(p, "..")) {
+parse_datetime_string <- function(p) {
+  p <- toupper(p)
+
+  # Date only: midnight UTC
+  if (nchar(p) == 10L) {
+    return(as.POSIXct(as.Date(p, format = "%Y-%m-%d"), tz = "UTC"))
+  }
+
+  # Make the UTC offset parseable by `%z` (e.g. "Z" -> "+0000", "-05:00" -> "-0500")
+  p <- sub("Z$", "+0000", p)
+  p <- sub("([+-][0-9]{2}):([0-9]{2})$", "\\1\\2", p)
+  as.POSIXct(p, format = "%Y-%m-%dT%H:%M:%OS%z", tz = "UTC")
+}
+
+#' Check whether a value is a single, valid date or date-time
+#'
+#' Accepts a length-1 `Date` or `POSIXct` object, or a length-1 character
+#' string that is either a calendar date (`"2018-02-12"`) or an RFC 3339
+#' date-time with a UTC offset (`"2018-02-12T23:20:50Z"`,
+#' `"2018-02-12T18:20:50.5-05:00"`). Intervals, durations, and `".."` are not
+#' valid here; see [is_valid_single_time()].
+#'
+#' @param p Value to check.
+#'
+#' @returns `TRUE` if `p` is a valid date or date-time; otherwise `FALSE`.
+#'
+#' @keywords internal
+#' @noRd
+is_valid_datetime <- function(p) {
+  # Date/time objects
+  if (inherits(p, c("Date", "POSIXct")) && length(p) == 1L && !is.na(p)) {
     return(TRUE)
   }
 
-  # Try coercion; if warning/error, treat as invalid
-  coerced <- try(as.POSIXct(p, tz = "UTC"), silent = TRUE)
-  !inherits(coerced, "try-error") && length(coerced) == 1 && !is.na(coerced)
+  if (!is.character(p) || length(p) != 1L || is.na(p)) {
+    return(FALSE)
+  }
+
+  p <- toupper(p)
+
+  # Strict syntax: YYYY-MM-DD or YYYY-MM-DDThh:mm:ss[.fff](Z|+hh:mm|-hh:mm)
+  pattern <- paste0(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}",
+    "(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]+)?",
+    "(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$"
+  )
+  if (!grepl(pattern, p)) {
+    return(FALSE)
+  }
+
+  # Must be a real calendar date (rejects e.g. 2018-02-30)
+  !is.na(as.Date(substr(p, 1, 10), format = "%Y-%m-%d"))
+}
+
+#' Check whether a string is an ISO 8601 duration
+#'
+#' @param x Value to check.
+#'
+#' @returns `TRUE` if `x` is an ISO 8601 duration; otherwise `FALSE`.
+#'
+#' @keywords internal
+#' @noRd
+#'
+is_iso_duration <- function(x) {
+  if (!is.character(x) || length(x) != 1L || is.na(x)) {
+    return(FALSE)
+  }
+
+  # e.g. "P1M", "PT36H", "P1Y2M3DT4H5M6S", "P2W"; needs at least one component
+  pattern <- paste0(
+    "^P(?=[0-9]|T[0-9])([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?",
+    "(T(?=[0-9])([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$"
+  )
+  grepl(pattern, x, perl = TRUE)
 }
 
 #' Validate a single time value, interval, or duration
 #'
-#' @param time Length-1 date-time object or character string: a date-time, a
-#'   (half-)bounded interval such as "start/end" or "../end", or a duration such
-#'   as "P1M".
+#' @param time Length-1 `Date`/`POSIXct` object or character string: a date or
+#'   RFC 3339 date-time, a bounded interval (`"start/end"`), a half-bounded
+#'   interval (`"start/.."` or `"../end"`), or an ISO 8601 duration such as
+#'   `"P1M"` or `"PT36H"`.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
 #'
 #' @keywords internal
 #' @noRd
+#'
 is_valid_single_time <- function(time) {
   # Reusable error text
   error_bullets <- c(
@@ -310,6 +374,7 @@ is_valid_single_time <- function(time) {
 
   has_expected_length(time, length = 1, x_name = "time")
 
+  # Date/time objects
   if (!is.character(time)) {
     if (is_valid_datetime(time)) {
       return(invisible(TRUE))
@@ -317,31 +382,56 @@ is_valid_single_time <- function(time) {
 
     cli::cli_abort(c(
       error_bullets,
-      "x" = "{.arg time} is class {.cls {class(time)}} and not coercible to a date-time object."
+      "x" = "{.arg time} is class {.cls {class(time)}} and not a valid date-time object."
     ))
   }
 
-  # Can be coerced into duration?
-  is_duration <- !is.na(suppressWarnings(lubridate::as.duration(time)))
-  if (is_duration) {
+  if (is.na(time)) {
+    cli::cli_abort(c(error_bullets, "x" = "{.arg time} is `NA`."))
+  }
+
+  # Duration
+  if (is_iso_duration(time)) {
     return(invisible(TRUE))
   }
 
-  parts <- strsplit(time, "/", fixed = TRUE)[[1]]
+  # Split on "/", keeping empty pieces (e.g. "2018-02-12/" -> "2018-02-12", "")
+  n_slash <- nchar(time) - nchar(gsub("/", "", time, fixed = TRUE))
 
-  if (length(parts) == 0 || length(parts) > 2) {
+  if (n_slash > 1) {
     cli::cli_abort(c(
       error_bullets,
-      "x" = "{.arg time} must have exactly one or two parts separated by a single \"/\"."
+      "x" = "{.arg time} has more than one \"/\", which isn't valid."
     ))
   }
 
-  valid_pieces <- vapply(
-    parts,
-    is_valid_datetime,
-    logical(1),
-    bounding = TRUE
-  )
+  # No "/": must be a single date-time (".." alone is not valid)
+  if (n_slash == 0) {
+    if (!is_valid_datetime(time)) {
+      cli::cli_abort(c(
+        error_bullets,
+        "x" = "{.arg time} is not a valid date-time, interval, or duration: {.code {time}}"
+      ))
+    }
+    return(invisible(TRUE))
+  }
+
+  parts <- regmatches(
+    time,
+    regexpr("/", time, fixed = TRUE),
+    invert = TRUE
+  )[[1]]
+  is_open <- parts == ".."
+
+  # ".." is only valid on one side of an interval
+  if (all(is_open)) {
+    cli::cli_abort(c(
+      error_bullets,
+      "x" = "{.arg time} must have a valid date-time on at least one side of the \"/\"."
+    ))
+  }
+
+  valid_pieces <- is_open | vapply(parts, is_valid_datetime, logical(1))
 
   if (!all(valid_pieces)) {
     cli::cli_abort(c(
@@ -352,10 +442,10 @@ is_valid_single_time <- function(time) {
   }
 
   # Bounded intervals must be in chronological order
-  if (length(parts) == 2 && !any(parts == "..")) {
-    starts_before_end <- as.POSIXct(parts[1], tz = "UTC") <=
-      as.POSIXct(parts[2], tz = "UTC")
-    if (!starts_before_end) {
+  if (!any(is_open)) {
+    start <- parse_datetime_string(parts[1])
+    end <- parse_datetime_string(parts[2])
+    if (start > end) {
       cli::cli_abort(c(
         error_bullets,
         "x" = "The start of the interval in {.arg time} must not be after the end."
@@ -365,7 +455,6 @@ is_valid_single_time <- function(time) {
 
   invisible(TRUE)
 }
-
 #' Validate a time value of length one or two
 #'
 #' @param time Either a single value (see [is_valid_single_time()]) or two
