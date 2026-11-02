@@ -39,12 +39,13 @@ install.packages("remotes")
 To install the `HASP` package:
 
 ``` r
-remotes::install_gitlab("water/stats/hasp",
-                        host = "code.usgs.gov",
-                        build_opts = c("--no-resave-data",
-                                       "--no-manual"),
-                        build_vignettes = TRUE, 
-                        dependencies = TRUE)
+remotes::install_gitlab(
+  "water/stats/hasp",
+  host = "code.usgs.gov",
+  build_opts = c("--no-resave-data", "--no-manual"),
+  build_vignettes = TRUE, 
+  dependencies = TRUE
+)
 ```
 
 During this installation, you may be prompted to update or install some
@@ -58,66 +59,75 @@ your packages later.
 ``` r
 library(HASP)
 library(dataRetrieval)
-site <- "263819081585801"
+site <- "USGS-263819081585801"
 
 #Field GWL data:
-gwl_data <- dataRetrieval::readNWISgwl(site)
+gwl_data <- dataRetrieval::read_waterdata_field_measurements(site)
 
 # Daily data:
-parameterCd <- "62610"
-statCd <- "00001"
-dv <- dataRetrieval::readNWISdv(site,
-                                parameterCd,
-                                statCd = statCd)
+parameter_code <- "62610"
+statistic_id <- "00001"
+
+dv <- dataRetrieval::read_waterdata_daily(
+  monitoring_location_id  = site,
+  parameter_code = parameter_code,
+  statistic_id = statistic_id
+)
 ```
 
 ### Plot data:
 
 ``` r
 
-y_axis_label <- readNWISpCode(parameterCd)$parameter_nm
-title <- readNWISsite(site)$station_nm
+y_axis_label <- read_waterdata_parameter_codes(parameter_code)$parameter_name
+title <- read_waterdata_monitoring_location(site)$monitoring_location_name
 
-monthly_frequency_plot(dv,
-                       gwl_data,
-                       parameter_cd = parameterCd,
-                       plot_title = title,
-                       y_axis_label = y_axis_label)
+monthly_frequency_plot(
+  gw_level_dv = dv,
+  gwl_data,
+  parameter_cd = parameter_code,
+  plot_title = title,
+  y_axis_label = y_axis_label
+)
 ```
 
 ![](man/figures/README-graphs-1.png)<!-- -->
 
 ``` r
 
-weekly_frequency_plot(dv, 
-                      gwl_data,
-                      parameter_cd = parameterCd, 
-                      stat_cd = statCd,
-                      plot_title = title,
-                      y_axis_label = y_axis_label)
+weekly_frequency_plot(
+  dv, 
+  gwl_data,
+  parameter_cd = parameter_code, 
+  plot_title = title,
+  y_axis_label = y_axis_label
+)
 ```
 
 ![](man/figures/README-graphs-2.png)<!-- -->
 
 ``` r
 
-daily_gwl_plot(dv, 
-               gwl_data,
-               parameter_cd = parameterCd,
-               plot_title = title,
-               stat_cd = statCd,
-               y_axis_label = y_axis_label)
+daily_gwl_plot(
+  dv, 
+  gwl_data,
+  parameter_cd = parameter_code,
+  plot_title = title,
+  y_axis_label = y_axis_label
+)
 ```
 
 ![](man/figures/README-graphs-3.png)<!-- -->
 
 ``` r
 
-gwl_plot_all(gw_level_dv = dv, 
-             gwl_data = gwl_data, 
-             parameter_cd = parameterCd,
-             plot_title = title, 
-             add_trend = TRUE)
+gwl_plot_all(
+  gw_level_dv = dv, 
+  gwl_data = gwl_data, 
+  parameter_cd = parameter_code,
+  plot_title = title, 
+  add_trend = TRUE
+)
 ```
 
 ![](man/figures/README-graphs-4.png)<!-- -->
@@ -125,10 +135,12 @@ gwl_plot_all(gw_level_dv = dv,
 ## Create Groundwater Report:
 
 ``` r
-create_groundwater_report(siteID = site,
-                          report_name = "L_2701",
-                          report_folder = "reports",
-                          output_type = "html")
+create_groundwater_report(
+  siteID = site,
+  report_name = "L_2701",
+  report_folder = "reports",
+  output_type = "html"
+)
 ```
 
 Running this function will create an Rmarkdown file (Rmd). In RStudio,
@@ -142,12 +154,9 @@ HASP also includes a few water-quality plot options.
 ``` r
 # Water Quality data:
 
-qw_data <- readWQPqw(paste0("USGS-", site),
-                     c("Chloride",
-                       "Specific conductance"))
+qw_data <- readWQPqw(site, c("Chloride", "Specific conductance"))
 
-qw_plot(qw_data, CharacteristicName = "Chloride",
-        plot_title = title)
+qw_plot(qw_data, CharacteristicName = "Chloride", plot_title = title)
 ```
 
 ![](man/figures/README-unnamed-chunk-3-1.png)<!-- -->
@@ -200,15 +209,13 @@ citation(package = "HASP")
 #>     title = {HASP: Hydrologic AnalySis Package},
 #>     publisher = {U.S. Geological Survey},
 #>     address = {Reston, VA},
-#>     version = {1.0.0},
+#>     version = {1.1.0},
 #>     institution = {U.S. Geological Survey},
-#>     year = {2022},
+#>     year = {2025},
 #>     doi = {10.5066/P9BUN5GV},
 #>     url = {https://code.usgs.gov/water/stats/hasp},
 #>   }
 ```
-
-
 
 ## Running the apps
 
