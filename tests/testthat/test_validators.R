@@ -51,7 +51,7 @@ test_that("has_expected_class() invisibly returns TRUE when type is NULL", {
 })
 
 test_that("has_expected_class() errors when class is wrong", {
-  expect_error(has_expected_class(1, "character"), "must have be class")
+  expect_error(has_expected_class(1, "character"), "must have class")
   expect_error(has_expected_class("a", "numeric", x_name = "my_var"), "my_var")
   expect_error(has_expected_class(TRUE, "Date"))
 })
@@ -75,8 +75,11 @@ test_that("has_expected_length() invisibly returns TRUE when length is NULL", {
 
 test_that("has_expected_length() errors when length is wrong", {
   expect_error(has_expected_length(1:3, 2), "must have length 2")
-  expect_error(has_expected_length(NULL, 1))
-  expect_error(has_expected_length(1:3, 1, x_name = "my_var"), "my_var")
+  expect_error(has_expected_length(NULL, 1), "must have length 1")
+  expect_error(
+    has_expected_length(1:3, 1, x_name = "my_var"),
+    "`my_var` must have length 1"
+  )
 })
 
 # has_only_expected_values() ----------------------------------------------
@@ -91,11 +94,11 @@ test_that("has_only_expected_values() invisibly returns TRUE when valid", {
 test_that("has_only_expected_values() errors on unexpected values", {
   expect_error(
     has_only_expected_values(c("a", "z"), c("a", "b")),
-    "must contain only the following values"
+    "must contain only the following values:"
   )
   expect_error(
     has_only_expected_values(c("a", "z"), c("a", "b"), x_name = "my_var"),
-    "my_var"
+    "`my_var` must contain only the following values:"
   )
   expect_error(has_only_expected_values(1:3, 1:2))
 })
@@ -128,8 +131,7 @@ test_that("has_n_unique_values() invisibly returns TRUE when valid", {
 
 test_that("has_n_unique_values() errors when count is wrong", {
   expect_error(has_n_unique_values(c("a", "b", "a"), 3), "unique value")
-  expect_error(has_n_unique_values(1:5, 1))
-  expect_error(has_n_unique_values(1:3, 2, x_name = "my_var"), "my_var")
+  expect_error(has_n_unique_values(1:5, 1, x_name = "my_var"), "my_var")
 })
 
 # has_expected_columns() --------------------------------------------------
@@ -145,7 +147,7 @@ test_that("has_expected_columns() invisibly returns TRUE when valid", {
 
   # No specs
   expect_invisible_true(has_expected_columns(df))
-  expect_invisible_true(has_expected_columns(df, NULL))
+  expect_invisible_true(has_expected_columns(df, NULL, x_name = "y"))
 
   # Names only
   expect_invisible_true(has_expected_columns(df, c("a", "b")))
@@ -161,9 +163,15 @@ test_that("has_expected_columns() invisibly returns TRUE when valid", {
 })
 
 test_that("has_expected_columns() errors if input is not a data frame", {
-  expect_error(has_expected_columns(1:3), "must be a data frame")
-  expect_error(has_expected_columns(list(a = 1), "a"), "must be a data frame")
-  expect_error(has_expected_columns(NULL))
+  expect_error(
+    has_expected_columns(1:3, x_name = "y"),
+    "`y` must be a data frame"
+  )
+  expect_error(
+    has_expected_columns(list(a = 1), "a", "z"),
+    "`z` must be a data frame"
+  )
+  expect_error(has_expected_columns(NULL), "`Input` must be a data frame.")
 })
 
 test_that("has_expected_columns() errors if columns are missing", {
@@ -362,7 +370,10 @@ test_that("is_valid_parameter_code() invisibly returns TRUE when valid", {
 
   expect_invisible_true(is_valid_parameter_code("00060"))
   expect_invisible_true(is_valid_parameter_code(c("00060", "00065")))
-  expect_invisible_true(is_valid_parameter_code(c("00060", "00065"), length = 2))
+  expect_invisible_true(is_valid_parameter_code(
+    c("00060", "00065"),
+    length = 2
+  ))
   expect_invisible_true(is_valid_parameter_code("72019", length = 1))
 })
 

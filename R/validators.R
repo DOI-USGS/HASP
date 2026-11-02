@@ -57,7 +57,7 @@ has_expected_class <- function(x, type, x_name = NULL) {
 
   x_name <- if (is.null(x_name)) "x" else x_name
   cli::cli_abort(c(
-    "{.arg {x_name}} must have be class {.cls {type}}.",
+    "{.arg {x_name}} must have class {.cls {type}}.",
     "x" = "{.arg {x_name}} has a length {.cls {class(x)}}. "
   ))
 }
@@ -117,7 +117,7 @@ has_only_expected_values <- function(x, values, x_name = NULL) {
   }
 
   cli::cli_abort(c(
-    "{.arg {x_name}} must contain only the following values:  {.field values}.",
+    "{.arg {x_name}} must contain only the following values:  {.field {values}}.",
     "x" = "It contains the following: {.field {mismatches}}."
   ))
 }
@@ -178,11 +178,11 @@ has_n_unique_values <- function(x, n, x_name = NULL) {
 
 #' Validate that a data frame has expected columns (and optionally types)
 #'
-#' @param data_frame A data frame.
+#' @param x A data frame.
 #' @param col_specs Optional character vector. Unnamed elements are column names
 #'   that must exist. Named elements (`col_name = "type"`) must also have the
-#'   given type (see [is_expected_type()]). If `NULL`, only `data_frame` itself
-#'   is checked.
+#'   given type (see [is_expected_type()]). If `NULL`, only `x` itself is
+#'   checked.
 #'
 #' @returns Invisibly `TRUE` if validation passes; otherwise throws a
 #'   descriptive `cli` error.
@@ -190,12 +190,14 @@ has_n_unique_values <- function(x, n, x_name = NULL) {
 #' @keywords internal
 #' @noRd
 #'
-has_expected_columns <- function(data_frame, col_specs = NULL) {
-  # Ensure data_frame is a data frame
-  if (!is.data.frame(data_frame)) {
+has_expected_columns <- function(x, col_specs = NULL, x_name = NULL) {
+  x_name <- if (is.null(x_name)) "Input" else x_name
+
+  # Ensure x is a data frame
+  if (!is.data.frame(x)) {
     cli::cli_abort(c(
-      "{.arg data_frame} must be a data frame.",
-      "x" = "{.arg data_frame} is class {.cls {class(data_frame)}}."
+      "{.arg {x_name}} must be a data frame.",
+      "x" = "{.arg {x_name}} is class {.cls {class(x)}}."
     ))
   }
 
@@ -212,12 +214,12 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
   has_type <- nzchar(nms)
   col_names <- ifelse(has_type, nms, col_specs)
 
-  # Error if required columns are not in data_frame
-  missing_cols <- setdiff(col_names, names(data_frame))
+  # Error if required columns are not in x
+  missing_cols <- setdiff(col_names, names(x))
   if (length(missing_cols) > 0) {
     cli::cli_abort(c(
-      "{.arg data_frame} must have the following column{?s}: {.field {col_names}}.",
-      "x" = "{.arg data_frame} is missing {length(missing_cols)} expected column{?s}:",
+      "{.arg {x_name}} must have the following column{?s}: {.field {col_names}}.",
+      "x" = "{.arg {x_name}} is missing {length(missing_cols)} expected column{?s}:",
       " " = "{.field {missing_cols}}."
     ))
   }
@@ -231,14 +233,14 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
 
   right_col_type <- mapply(
     is_expected_type,
-    x = data_frame[names(cols_ext_types)],
+    x = x[names(cols_ext_types)],
     type = cols_ext_types
   )
 
   if (!all(right_col_type)) {
     wrong_col <- names(right_col_type)[!right_col_type]
     exp_class <- unname(cols_ext_types[wrong_col])
-    actual_class <- vapply(data_frame[wrong_col], class, character(1))
+    actual_class <- vapply(x[wrong_col], class, character(1))
 
     exp_bullets <- sprintf("• {.field %s} = {.cls %s}", wrong_col, exp_class) |>
       setNames(rep(" ", times = length(wrong_col)))
@@ -251,10 +253,10 @@ has_expected_columns <- function(data_frame, col_specs = NULL) {
       setNames(rep(" ", times = length(wrong_col)))
 
     cli::cli_abort(c(
-      "{.arg data_frame} has {length(wrong_col)} column{?s} with incorrect type{?s}.",
-      "x" = "{.arg data_frame} has the following:",
+      "{.arg {x_name}} has {length(wrong_col)} column{?s} with incorrect type{?s}.",
+      "!" = "{.arg {x_name}} expects the following:",
       exp_bullets,
-      "i" = "{.arg data_frame} has the following:",
+      "x" = "{.arg {x_name}} has the following:",
       act_bullets
     ))
   }
