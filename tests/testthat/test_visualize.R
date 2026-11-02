@@ -67,7 +67,7 @@ test_that("Monthly frequency plot", {
   
   plot_data_elements <- unlist(lapply(plot$layers, function(x) {names(x$data)}))
   
-  expect_true(all(c("plot_month", "ymin", "ymax", "month", "value", "group") %in%
+  expect_true(all(c("plot_month", "ymin", "ymax", "group", "plot_month_last") %in%
                 plot_data_elements))
   
   plot <- monthly_frequency_plot(L2701_example_data$Daily,
@@ -76,7 +76,7 @@ test_that("Monthly frequency plot", {
   
   plot_data_elements <- unlist(lapply(plot$layers, function(x) {names(x$data)}))
   
-  expect_true(all(c("plot_month", "ymin", "ymax", "month", "value", "group") %in%
+  expect_true(all(c("plot_month", "ymin", "ymax", "group", "plot_month_last") %in%
                     plot_data_elements))
   
   plot <- monthly_frequency_plot(L2701_example_data$Daily,
@@ -86,7 +86,7 @@ test_that("Monthly frequency plot", {
   
   plot_data_elements <- unlist(lapply(plot$layers, function(x) {names(x$data)}))
   
-  expect_true(all(c("plot_month", "ymin", "ymax", "month", "value", "group") %in%
+  expect_true(all(c("plot_month", "ymin", "ymax", "group", "plot_month_last") %in%
                     plot_data_elements))
   
   plot <- monthly_frequency_plot(L2701_example_data$Daily,
@@ -96,7 +96,7 @@ test_that("Monthly frequency plot", {
   
   plot_data_elements <- unlist(lapply(plot$layers, function(x) {names(x$data)}))
   
-  expect_true(all(c("plot_month", "ymin", "ymax", "month", "value", "group") %in%
+  expect_true(all(c("plot_month", "ymin", "ymax", "group", "plot_month_last") %in%
                     plot_data_elements))
   
 })
