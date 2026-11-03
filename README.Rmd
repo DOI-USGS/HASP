@@ -52,7 +52,7 @@ remotes::install_gitlab(
   "water/stats/hasp",
   host = "code.usgs.gov",
   build_opts = c("--no-resave-data", "--no-manual"),
-  build_vignettes = TRUE, 
+  build_vignettes = TRUE,
   dependencies = TRUE
 )
 ```
@@ -75,11 +75,10 @@ parameter_code <- "62610"
 statistic_id <- "00001"
 
 dv <- dataRetrieval::read_waterdata_daily(
-  monitoring_location_id  = site,
+  monitoring_location_id = site,
   parameter_code = parameter_code,
   statistic_id = statistic_id
 )
-
 ```
 
 ### Plot data:
@@ -98,15 +97,15 @@ monthly_frequency_plot(
 )
 
 weekly_frequency_plot(
-  dv, 
+  dv,
   gwl_data,
-  parameter_cd = parameter_code, 
+  parameter_cd = parameter_code,
   plot_title = title,
   y_axis_label = y_axis_label
 )
 
 daily_gwl_plot(
-  dv, 
+  dv,
   gwl_data,
   parameter_cd = parameter_code,
   plot_title = title,
@@ -114,14 +113,12 @@ daily_gwl_plot(
 )
 
 gwl_plot_all(
-  gw_level_dv = dv, 
-  gwl_data = gwl_data, 
+  gw_level_dv = dv,
+  gwl_data = gwl_data,
   parameter_cd = parameter_code,
-  plot_title = title, 
+  plot_title = title,
   add_trend = TRUE
 )
-
-
 ```
 
 ## Create Groundwater Report:
@@ -149,7 +146,6 @@ qw_data <- readWQPqw(site, c("Chloride", "Specific conductance"))
 qw_plot(qw_data, CharacteristicName = "Chloride", plot_title = title)
 
 Sc_Cl_plot(qw_data, plot_title = title)
-
 ```
 
 
