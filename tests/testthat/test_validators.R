@@ -557,13 +557,19 @@ test_that("is_valid_parameter_code() errors on wrong length", {
 })
 
 test_that("is_valid_parameter_code() errors if not 5 characters", {
-  expect_error(is_valid_parameter_code("60"), "5 characters")
-  expect_error(is_valid_parameter_code("000600"), "5 characters")
-  expect_error(is_valid_parameter_code(c("00060", "6")), "5 characters")
+  expect_error(is_valid_parameter_code("60"), "5 numeric characters")
+  expect_error(is_valid_parameter_code("000600"), "5 numeric characters")
+  expect_error(is_valid_parameter_code(c("00060", "6")), "5 numeric characters")
 })
 
 test_that("is_valid_parameter_code() errors if code does not exist", {
   skip_if_not_installed("dataRetrieval")
-  expect_error(is_valid_parameter_code("abcde"), "valid parameter code")
-  expect_error(is_valid_parameter_code(c("00060", "abcde")), "valid parameter")
+  expect_error(
+    is_valid_parameter_code("abcde"),
+    "must have 5 numeric characters"
+  )
+  expect_error(
+    is_valid_parameter_code(c("00060", "abcde")),
+    "must have 5 numeric characters"
+  )
 })

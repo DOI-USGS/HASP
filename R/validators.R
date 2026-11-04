@@ -562,30 +562,13 @@ is_valid_parameter_code <- function(parameter_code, length = NULL) {
     length = length,
     x_name = "parameter_code"
   )
-  # Ensure 5 characters
-  pcode_nchar <- nchar(parameter_code)
-  pcode_nchar_valid <- vapply(
-    pcode_nchar,
-    FUN = \(x) identical(x, 5L),
-    FUN.VALUE = logical(1)
-  )
+  # Ensure 5 numeric characters
+  pcode_nchar_valid <- grepl("^\\d{5}$", parameter_code)
 
   if (!all(pcode_nchar_valid)) {
     cli::cli_abort(c(
-      "{.arg parameter_code} must have 5 characters.",
-      "x" = "The following {?is/are} invalid: {.code {parameter_code[!pcode_nchar_valid]}}."
-    ))
-  }
-
-  # Ensure in parameterCdFile
-  valid_pcode <- parameter_code %in%
-    dataRetrieval::parameterCdFile[["parameter_cd"]]
-
-  if (any(!valid_pcode)) {
-    cli::cli_abort(c(
-      "{.arg parameter_code} must be a valid parameter code.",
-      "x" = "The following {?is/are} invalid: {.code {parameter_code[!valid_pcode]}}.",
-      "i" = "To view valid parameter code, see {.help dataRetrieval::parameterCdFile}."
+      "{.arg parameter_code} must have 5 numeric characters.",
+      "x" = "The following {?is/are} invalid: {.field {parameter_code[!pcode_nchar_valid]}}."
     ))
   }
 
