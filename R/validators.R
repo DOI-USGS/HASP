@@ -164,7 +164,7 @@ has_all_values <- function(x, values, x_name = NULL) {
 #' @noRd
 #'
 has_n_unique_values <- function(x, n, x_name = NULL) {
-  act_n <- dplyr::n_distinct(x)
+  act_n <- length(unique(x))
   if (identical(act_n, as.integer(n))) {
     return(invisible(TRUE))
   }
