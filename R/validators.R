@@ -242,11 +242,15 @@ has_expected_columns <- function(x, col_specs = NULL, x_name = NULL) {
     exp_class <- unname(cols_ext_types[wrong_col])
     actual_class <- vapply(x[wrong_col], class, character(1))
 
-    exp_bullets <- sprintf("• {.field %s} = {.cls %s}", wrong_col, exp_class) |>
+    exp_bullets <- sprintf(
+      "{.field %s} = {.cls %s}",
+      wrong_col,
+      exp_class
+    ) |>
       setNames(rep(" ", times = length(wrong_col)))
 
     act_bullets <- sprintf(
-      "• {.field %s} = {.cls %s}",
+      "{.field %s} = {.cls %s}",
       wrong_col,
       actual_class
     ) |>
