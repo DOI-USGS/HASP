@@ -12,7 +12,7 @@ permissions: read-all
 
 jobs:
   test-coverage:
-    runs-on: macOS-latest
+    runs-on: ubuntu-latest
     environment: CI_config
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
