@@ -27,10 +27,10 @@ monthly_frequency_plot(
 from \code{\link[dataRetrieval]{read_waterdata_daily}}. Use \code{NULL} for no daily data.}
 
 \item{gwl_data}{data frame returned from \code{\link[dataRetrieval]{read_waterdata_field_measurements}}, or
-data frame with a date, value, and approval columns. 
+data frame with a date, value, and approval columns.
 Use \code{NULL} for no discrete data.}
 
-\item{parameter_cd}{Can be used to filter data if the data frame has a 
+\item{parameter_cd}{Can be used to filter data if the data frame has a
 "parameter_code" column. The default is \code{NA},
 which will not do any filtering. If the gwl_data and gw_level_dv need different
 parameter code filtering, use a vector of 2 parameter codes. The first one will filter the
@@ -44,7 +44,7 @@ input. The default is \code{c("time", "time")}.}
 with the gw_level_dv input, and the second value is associated with the gwl_data
 input. The default is \code{c("value", "value")}.}
 
-\item{approved_col}{the name of the column to get provisional/approved status. 
+\item{approved_col}{the name of the column to get provisional/approved status.
 The first value is associated
 with the gw_level_dv input, and the second value is associated with the gwl_data
 input. The default is \code{c("approval_status", "approval_status")}.
@@ -57,7 +57,7 @@ It is expected that these columns will have only "Approved" or "Provisional".}
 \item{plot_range}{the time frame to use for the plot. Use "Past year" (default) to see the
 last year of data, or "Calendar year" to use the current calendar year, beginning
 in January. Or specify two dates representing the start and end of the plot.
-If the first date is NA, it will start at the earliest record, 
+If the first date is NA, it will start at the earliest record,
 if the second date is NA, it will end at the latest record.}
 
 \item{y_axis_label}{the label used for the y-axis of the plot.}
@@ -75,7 +75,7 @@ Default is FALSE which does not plot those bins.}
 \item{median_point_size}{Optional argument to specify the size of the median point markers
 which are shown as black triangles on the plot. The default size is 2.5.}
 
-\item{data_point_size}{Optional argument to specify the size of the data point markers 
+\item{data_point_size}{Optional argument to specify the size of the data point markers
 which are shown as red diamonds on the plot. The default size is 2.5.}
 }
 \value{
@@ -95,7 +95,7 @@ statCd <- "00001"
 # gw_level_dv <- dataRetrieval::read_waterdata_daily(monitoring_location_id = site,
 #                                                    parameter_code = p_code_dv,
 #                                                    statistic_id = statCd)
-                                                    
+
 gw_level_dv <- L2701_example_data$Daily
 
 label <- dataRetrieval::read_waterdata_parameter_codes(parameter_code = p_code_dv)$parameter_name
@@ -116,7 +116,7 @@ monthly_frequency_plot(gw_level_dv,
                        plot_title = "L2701 Groundwater Level",
                        y_axis_label = label,
                        flip = FALSE)
-                       
+
 monthly_frequency_plot(gw_level_dv,
                        gwl_data = gwl_data,
                        parameter_cd = "62610",
@@ -147,7 +147,7 @@ monthly_frequency_custom_colors <- monthly_frequency_plot(
                                                      "blue",
                                                      "orange"
                                        ))
-                                                 
+
 monthly_frequency_custom_colors
 
 monthly_frequency_edge_bins <- monthly_frequency_plot(gw_level_dv,
@@ -166,6 +166,6 @@ monthly_frequency_custom_point_sizes <- monthly_frequency_plot(gw_level_dv,
                                       y_axis_label = label,
                                       median_point_size = 0.5,
                                       data_point_size = 3)
-monthly_frequency_custom_point_sizes 
+monthly_frequency_custom_point_sizes
 
 }

@@ -32,6 +32,7 @@ Copyright: This software is in the public domain because it contains materials
 Depends:
     R (>= 4.1.0)
 Imports:
+    cli,
     dataRetrieval (>= 2.7.21),
     dplyr,
     tidyr,
@@ -67,4 +68,4 @@ BuildVignettes: true
 LazyLoad: yes
 LazyData: yes
 Encoding: UTF-8
-RoxygenNote: 7.3.3
+Config/roxygen2/version: 8.1.2
