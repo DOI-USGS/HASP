@@ -34,6 +34,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Laura DeCicco \email{ldecicco@usgs.gov} (\href{https://orcid.org/0000-0002-3915-9487}{ORCID})
   \item Scott Prinos \email{stprinos@usgs.gov} (\href{https://orcid.org/0000-0002-5776-8956}{ORCID})
   \item Patrick Eslick-Huff \email{peslick@usgs.gov} (\href{https://orcid.org/0000-0003-2611-6012}{ORCID})
   \item Candice Hopkins \email{chopkins@usgs.gov} (\href{https://orcid.org/0000-0003-3207-7267}{ORCID})

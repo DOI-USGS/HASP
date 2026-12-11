@@ -247,14 +247,14 @@ has_expected_columns <- function(x, col_specs = NULL, x_name = NULL) {
       wrong_col,
       exp_class
     ) |>
-      setNames(rep(" ", times = length(wrong_col)))
+      stats::setNames(rep(" ", times = length(wrong_col)))
 
     act_bullets <- sprintf(
       "{.field %s} = {.cls %s}",
       wrong_col,
       actual_class
     ) |>
-      setNames(rep(" ", times = length(wrong_col)))
+      stats::setNames(rep(" ", times = length(wrong_col)))
 
     cli::cli_abort(c(
       "{.arg {x_name}} has {length(wrong_col)} column{?s} with incorrect type{?s}.",

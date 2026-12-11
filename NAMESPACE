@@ -44,5 +44,7 @@ export(water_year)
 export(weekly_frequency_plot)
 export(weekly_frequency_table)
 import(ggplot2)
-importFrom(stats,as.formula)
-importFrom(stats,quantile)
+importFrom(stats,
+  as.formula,
+  quantile
+)

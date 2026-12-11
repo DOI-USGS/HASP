@@ -24,10 +24,10 @@ weekly_frequency_plot(
 from \code{\link[dataRetrieval]{read_waterdata_daily}}. Use \code{NULL} for no daily data.}
 
 \item{gwl_data}{data frame returned from \code{\link[dataRetrieval]{read_waterdata_field_measurements}}, or
-data frame with a date, value, and approval columns. 
+data frame with a date, value, and approval columns.
 Use \code{NULL} for no discrete data.}
 
-\item{parameter_cd}{Can be used to filter data if the data frame has a 
+\item{parameter_cd}{Can be used to filter data if the data frame has a
 "parameter_code" column. The default is \code{NA},
 which will not do any filtering. If the gwl_data and gw_level_dv need different
 parameter code filtering, use a vector of 2 parameter codes. The first one will filter the
@@ -41,7 +41,7 @@ input. The default is \code{c("time", "time")}.}
 with the gw_level_dv input, and the second value is associated with the gwl_data
 input. The default is \code{c("value", "value")}.}
 
-\item{approved_col}{the name of the column to get provisional/approved status. 
+\item{approved_col}{the name of the column to get provisional/approved status.
 The first value is associated
 with the gw_level_dv input, and the second value is associated with the gwl_data
 input. The default is \code{c("approval_status", "approval_status")}.
@@ -50,7 +50,7 @@ It is expected that these columns will have only "Approved" or "Provisional".}
 \item{plot_range}{the time frame to use for the plot. Use "Past year" (default) to see the
 last year of data, or "Calendar year" to use the current calendar year, beginning
 in January. Or specify two dates representing the start and end of the plot.
-If the first date is NA, it will start at the earliest record, 
+If the first date is NA, it will start at the earliest record,
 if the second date is NA, it will end at the latest record.}
 
 \item{plot_title}{the title to use on the plot}
@@ -86,12 +86,12 @@ gwl_data <- L2701_example_data$Discrete
 # gw_level_dv <- dataRetrieval::read_waterdata_daily(monitoring_location_id = site,
 #                                                    parameter_code = p_code_dv,
 #                                                    statistic_id = statCd)
-                                                    
+
 gw_level_dv <- L2701_example_data$Daily
 
 weekly_frequency_plot(gw_level_dv,
                       gwl_data = NULL)
-                      
+
 weekly_frequency_plot(gw_level_dv,
                       gwl_data = gwl_data,
                       parameter_cd = "62610",

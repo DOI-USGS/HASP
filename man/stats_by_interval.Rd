@@ -16,14 +16,16 @@ stats_by_interval(
 )
 }
 \arguments{
+\item{interval}{Can be either "week", "month", "year"}
+
 \item{gw_level_dv}{data frame, daily groundwater level data. Often obtained
 from \code{\link[dataRetrieval]{read_waterdata_daily}}. Use \code{NULL} for no daily data.}
 
 \item{gwl_data}{data frame returned from \code{\link[dataRetrieval]{read_waterdata_field_measurements}}, or
-data frame with a date, value, and approval columns. 
+data frame with a date, value, and approval columns.
 Use \code{NULL} for no discrete data.}
 
-\item{parameter_cd}{Can be used to filter data if the data frame has a 
+\item{parameter_cd}{Can be used to filter data if the data frame has a
 "parameter_code" column. The default is \code{NA},
 which will not do any filtering. If the gwl_data and gw_level_dv need different
 parameter code filtering, use a vector of 2 parameter codes. The first one will filter the
@@ -37,7 +39,7 @@ input. The default is \code{c("time", "time")}.}
 with the gw_level_dv input, and the second value is associated with the gwl_data
 input. The default is \code{c("value", "value")}.}
 
-\item{approved_col}{the name of the column to get provisional/approved status. 
+\item{approved_col}{the name of the column to get provisional/approved status.
 The first value is associated
 with the gw_level_dv input, and the second value is associated with the gwl_data
 input. The default is \code{c("approval_status", "approval_status")}.
@@ -59,7 +61,7 @@ statCd <- "00001"
 # gw_level_dv <- dataRetrieval::read_waterdata_daily(monitoring_location_id = site,
 #                                                    parameter_code = p_code_dv,
 #                                                    statistic_id = statCd)
-                                                    
+
 gw_level_dv <- L2701_example_data$Daily
 monthly_frequency <- stats_by_interval("month",
                                        gw_level_dv,
@@ -71,14 +73,14 @@ gwl_data <- gwl_data[gwl_data$parameter_code == p_code_dv, ]
 
 monthly_frequency2 <- stats_by_interval("month",
                                        gw_level_dv,
-                                       gwl_data) 
+                                       gwl_data)
 
 annual_frequency2 <- stats_by_interval("year",
                                        gw_level_dv,
-                                       gwl_data) 
-                                       
+                                       gwl_data)
+
 week_frequency2 <- stats_by_interval("week",
                                      gw_level_dv,
-                                     gwl_data) 
+                                     gwl_data)
 
 }
